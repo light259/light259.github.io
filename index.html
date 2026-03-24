@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>兰州战役 - 历史铭记</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <!-- ScrollTrigger 插件 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+        
+        :root {
+            --primary-color: #1a3a2a;
+            --secondary-color: #c29b66;
+            --accent-color: #d63031;
+            --dark-color: #2d3436;
+            --light-color: #f5f6fa;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            color: var(--dark-color);
+            background-color: var(--light-color);
+            scroll-behavior: smooth;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://p3-doubao-search-sign.byteimg.com/labis/5dc222ca95a348a38487fa90d73af2f0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=PKCT7C3zGfTVgeYVhdYp513dDAQ%3D');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background-color: var(--accent-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: var(--secondary-color);
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0f291e;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #b08b58;
+            transform: translateY(-2px);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-accent:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        #map-container {
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #model-container {
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .audio-player {
+            background-color: var(--dark-color);
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+        
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .audio-progress {
+            flex: 1;
+            height: 4px;
+            background-color: #555;
+            border-radius: 2px;
+            margin: 0 15px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .audio-progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+            width: 0;
+            transition: width 0.1s linear;
+        }
+        
+        .scroll-down {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-20px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .timeline-item {
+                padding-left: 20px;
+            }
+            
+            #map-container, #model-container {
+                height: 300px;
+            }
+            
+            .audio-player {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+            }
+            
+            .audio-progress {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-landmark text-2xl text-green-800 mr-2"></i>
+                    <span class="text-xl font-bold text-green-800">兰州战役纪念馆</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-green-800 transition-colors">首页</a>
+                    <a href="#overview" class="text-gray-700 hover:text-green-800 transition-colors">战役概述</a>
+                    <a href="#artifacts" class="text-gray-700 hover:text-green-800 transition-colors">历史文物</a>
+                    <a href="#map" class="text-gray-700 hover:text-green-800 transition-colors">互动地图</a>
+                    <a href="#oral-history" class="text-gray-700 hover:text-green-800 transition-colors">老兵口述</a>
+                    <a href="#3d-model" class="text-gray-700 hover:text-green-800 transition-colors">3D战场</a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-gray-700 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 移动端导航菜单 -->
+            <div id="mobile-menu" class="md:hidden hidden pb-4">
+                <a href="#home" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">首页</a>
+                <a href="#overview" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">战役概述</a>
+                <a href="#artifacts" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">历史文物</a>
+                <a href="#map" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">互动地图</a>
+                <a href="#oral-history" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">老兵口述</a>
+                <a href="#3d-model" class="block py-2 text-gray-700 hover:text-green-800 transition-colors">3D战场</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页/英雄区 -->
+    <section id="home" class="hero-section min-h-screen flex items-center justify-center text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">兰州战役</h1>
+            <p class="text-xl md:text-2xl mb-8">1949年8月12日-26日</p>
+            <p class="text-lg md:text-xl max-w-3xl mx-auto mb-12">解放大西北中最关键、最激烈的一次决战，为解放整个西北铺平了道路</p>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <a href="#overview" class="btn-primary px-8 py-3 rounded-full font-medium text-lg">了解历史</a>
+                <a href="#3d-model" class="btn-secondary px-8 py-3 rounded-full font-medium text-lg">3D战场还原</a>
+            </div>
+        </div>
+        <div class="scroll-down text-white">
+            <i class="fas fa-chevron-down text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- 战役概述 -->
+    <section id="overview" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">战役概述</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="fade-in">
+                    <h3 class="text-2xl font-semibold mb-4">历史背景</h3>
+                    <p class="mb-4">1949年，中国共产党领导的解放战争进入到最后阶段，国民党反动政权的主力部队基本被消灭殆尽。处于穷途末路的国民党反动政权把一线希望寄托在盘踞西北的胡宗南和马步芳、马鸿逵身上，妄图凭借他们尚存的几十万兵力保住西北、屏障西南，伺机反扑。</p>
+                    <p class="mb-4">为了消灭西北国民党反动政权和反动军阀，早日解放大西北，根据毛泽东主席和中央军委部署，中国人民解放军第一野战军于1949年3月起，揭开了解放大西北的历史帷幕。</p>
+                    <p>1949年6月中旬至7月初，第一野战军与第十八、十九兵团会师关中，于7月10日发起扶眉战役，历时四天，歼灭胡宗南部主力4.4万余人，胡宗南部败退汉中、秦岭；马步芳部撤至灵台、崇信、陇县地区，马鸿逵部退至长武、泾川地区。</p>
+                </div>
+                
+                <div class="fade-in">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/eba70defddf3eb52719b675fc3b23118~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=l2CFo%2FU%2FMPzBP7pzLJtDPQWdpxE%3D" alt="兰州战役历史照片" class="w-full h-auto rounded-lg shadow-lg">
+                </div>
+            </div>
+            
+            <div class="mt-16 fade-in">
+                <h3 class="text-2xl font-semibold mb-6">战役时间线</h3>
+                
+                <div class="timeline-container">
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月4日</h4>
+                        <p>第一野战军司令员兼政治委员彭德怀，遵照毛泽东及中央军委指示，向部队发布进军兰州歼灭"青马"的作战命令，解放兰州战役从此拉开序幕。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月12日</h4>
+                        <p>国民党指挥官马步芳成立"兰州决战指挥部"，由其子马继援担任指挥官，指挥所设在黄河以北的庙滩子。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月19日</h4>
+                        <p>第一野战军各部队进至榆中、临洮一线。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月20日</h4>
+                        <p>第一野战军司令员彭德怀带领野司机关在榆中县乔家营设立战役指挥部，第2兵团、第19兵团从东、南、西三面对兰州形成包围之势。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月21日</h4>
+                        <p>兰州战役正式打响。第一野战军第二、十九兵团集中9个团的兵力，对兰州城外围的青马阵地进行试攻。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月25日</h4>
+                        <p>彭德怀动用第65、第6、第4军3个军进攻国民党部队驻守的三大阵地，以第3军为总预备队。双方率先在沈家岭开战。</p>
+                    </div>
+                    
+                    <div class="timeline-item fade-in">
+                        <h4 class="text-xl font-medium">1949年8月26日</h4>
+                        <p>解放军经过强攻占领了关键交通要道黄河铁桥，截断了国民党人的退路。当日11时，解放军占领黄河北岸白塔山。12时战役胜利结束，兰州宣告解放。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 fade-in">
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <div class="text-accent text-4xl mb-4">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">战役意义</h3>
+                    <p>兰州战役的胜利，打通了进军青海、宁夏和新疆的门户，彻底瓦解了青海、宁夏国民党残余势力作最后抵抗的意志，加速了西北全境的解放。</p>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <div class="text-accent text-4xl mb-4">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">参战部队</h3>
+                    <p>中国人民解放军第一野战军主力，包括第2兵团、第19兵团等部队，共15万人。国民党军包括马步芳部主力82军、129军等，共5万余人。</p>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <div class="text-accent text-4xl mb-4">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">战役结果</h3>
+                    <p>此战役解放军歼灭马步芳部队100师、190师、248师等共计2.7万余人，击溃1.5万余人，马步芳军事集团实力损失殆尽，人民解放军伤亡9500余人。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 历史文物与照片展示 -->
+    <section id="artifacts" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">历史文物与照片</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 文物卡片 1 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/7bdeaa631f487dbf820fca7a3595154e~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=aNlURWOUsmdo5O0p0wwJOxbNALQ%3D" alt="兰州战役历史照片" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">战士们冲锋陷阵</h3>
+                        <p class="text-gray-600">第一野战军战士们在兰州战役中向敌人阵地发起冲锋，展现了英勇无畏的战斗精神。</p>
+                    </div>
+                </div>
+                
+                <!-- 文物卡片 2 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <img src="https://p26-doubao-search-sign.byteimg.com/pgc-image/5b1cf4dd060647d8bf38072e1a1c7be7~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=HaMf0PurleXNXzgnNFn7YEpSgVU%3D" alt="兰州战役历史照片" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">攻占黄河铁桥</h3>
+                        <p class="text-gray-600">第二兵团3军7师19团攻占黄河铁桥，截断了国民党军队的退路，为战役胜利奠定了基础。</p>
+                    </div>
+                </div>
+                
+                <!-- 文物卡片 3 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/793123469988987019~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=4yySHA21D0AKqhtusrXz3z2psi8%3D" alt="兰州战役遗址" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">兰州战役遗址</h3>
+                        <p class="text-gray-600">兰州战役旧址，见证了当年激烈战斗的历史痕迹，如今已成为重要的爱国主义教育基地。</p>
+                    </div>
+                </div>
+                
+                <!-- 文物卡片 4 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <div class="bg-gray-200 h-64 flex items-center justify-center">
+                        <i class="fas fa-file-alt text-6xl text-gray-400"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">彭德怀的作战命令</h3>
+                        <p class="text-gray-600">1949年8月4日，彭德怀司令员发布的进军兰州歼灭"青马"的作战命令，是兰州战役的重要历史文献。</p>
+                    </div>
+                </div>
+                
+                <!-- 文物卡片 5 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <div class="bg-gray-200 h-64 flex items-center justify-center">
+                        <i class="fas fa-phone-alt text-6xl text-gray-400"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">德式电话发报机</h3>
+                        <p class="text-gray-600">解放军战士使用过的德式电话发报机，是兰州战役中重要的通讯工具，为战役指挥提供了保障。</p>
+                    </div>
+                </div>
+                
+                <!-- 文物卡片 6 -->
+                <div class="card bg-white rounded-lg overflow-hidden shadow-md fade-in">
+                    <div class="bg-gray-200 h-64 flex items-center justify-center">
+                        <i class="fas fa-medal text-6xl text-gray-400"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold mb-2">人民功臣勋章</h3>
+                        <p class="text-gray-600">授予兰州战役中表现英勇的解放军战士和支前群众的勋章，见证了军民团结的伟大力量。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center fade-in">
+                <a href="#" class="btn-primary px-8 py-3 rounded-full font-medium inline-block">查看更多文物</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 互动地图 -->
+    <section id="map" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">互动地图</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 fade-in">
+                    <div id="map-container" class="rounded-lg shadow-lg overflow-hidden">
+                        <!-- 地图将通过JavaScript加载 -->
+                        <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/8b4f4b5b128644378b03ec37698d20b2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260324200049E577D97386BE4D4BFBEC&rrcfp=f06b921b&x-expires=1776945707&x-signature=t1YTGVXm%2BUTt0sHY1CAp4GvgyoU%3D" alt="兰州地图" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <h3 class="text-2xl font-semibold mb-4">战场态势</h3>
+                    <p class="mb-4">兰州战役是一场城市攻坚战，战场主要分布在兰州城区及其周边地区。国民党军队依托南山的有利地形，构建了坚固的防御工事。</p>
+                    
+                    <div class="space-y-4 mt-6">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold flex items-center">
+                                <span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                                沈家岭战场
+                            </h4>
+                            <p class="text-gray-600 mt-1">位于兰州城西南十余里左右，扼控公路，是南山诸阵地中离黄河铁桥最近的阵地，被称为"兰州锁钥"。</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold flex items-center">
+                                <span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                                营盘岭战场
+                            </h4>
+                            <p class="text-gray-600 mt-1">位于兰州城南，是国民党军队的重要防御阵地，由第248师扼守。</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold flex items-center">
+                                <span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                                豆家山战场
+                            </h4>
+                            <p class="text-gray-600 mt-1">位于兰州东南，是兰州东南的天然屏障，马步芳曾历时一年构筑了以地堡为核心的防御阵地。</p>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold flex items-center">
+                                <span class="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
+                                黄河铁桥
+                            </h4>
+                            <p class="text-gray-600 mt-1">是兰州城北的重要交通要道，解放军攻占黄河铁桥，截断了国民党军队的退路。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 老兵口述历史 -->
+    <section id="oral-history" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">老兵口述历史</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="fade-in">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center mb-4">
+                            <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user-alt text-3xl text-gray-400"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">岳清义</h3>
+                                <p class="text-gray-600">四军十一师三十一团三营营长</p>
+                            </div>
+                        </div>
+                        
+                        <p class="mb-6">我当时担任四军十一师三十一团三营营长，率部参加了沈家岭战斗，头部、腿部多处负伤。沈家岭战斗非常激烈，我们与敌人展开了殊死搏斗，最终成功攻占了阵地。</p>
+                        
+                        <div class="audio-player">
+                            <div class="audio-controls">
+                                <button class="play-btn">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <span class="audio-time">00:00 / 05:30</span>
+                            </div>
+                            <div class="audio-progress">
+                                <div class="audio-progress-bar"></div>
+                            </div>
+                            <div class="audio-controls">
+                                <button class="volume-btn">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <button class="speed-btn">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center mb-4">
+                            <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-user-alt text-3xl text-gray-400"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">胡兴国</h3>
+                                <p class="text-gray-600">支前群众，为解放军当向导</p>
+                            </div>
+                        </div>
+                        
+                        <p class="mb-6">我是一位普通农民，在兰州战役中主动为解放军当向导，带领部队攻占古城岭阵地。解放军对我们非常好，纪律严明，我们都愿意支持他们。</p>
+                        
+                        <div class="audio-player">
+                            <div class="audio-controls">
+                                <button class="play-btn">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <span class="audio-time">00:00 / 04:15</span>
+                            </div>
+                            <div class="audio-progress">
+                                <div class="audio-progress-bar"></div>
+                            </div>
+                            <div class="audio-controls">
+                                <button class="volume-btn">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <button class="speed-btn">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center fade-in">
+                <a href="#" class="btn-primary px-8 py-3 rounded-full font-medium inline-block">聆听更多口述历史</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D战场还原 -->
+    <section id="3d-model" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">3D战场还原</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 fade-in">
+                    <div id="model-container" class="rounded-lg shadow-lg overflow-hidden">
+                        <!-- 3D模型将通过JavaScript加载 -->
+                        <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7e42917284314d4b84a9cc225a3ca1cd~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260324200049E577D97386BE4D4BFBEC&rrcfp=f06b921b&x-expires=1776945697&x-signature=0vstnR29IMVMELK6bn49OEV82gk%3D" alt="兰州战役纪念馆" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <h3 class="text-2xl font-semibold mb-4">沈家岭战役</h3>
+                    <p class="mb-4">沈家岭位于兰州城西南十余里左右，扼控公路，是南山诸阵地中离黄河铁桥最近的阵地，被称为"兰州锁钥"。拿下沈家岭，可直入兰州，控制黄河铁桥，截断国民党部队西逃退路。</p>
+                    
+                    <p class="mb-6">主攻任务由解放军4军11师31团担负，32团、33团分别从左、右两翼助攻。经过激烈战斗，解放军最终攻克了沈家岭阵地，为兰州战役的胜利奠定了基础。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full mr-3">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <span>放大</span>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full mr-3">
+                                <i class="fas fa-search-minus"></i>
+                            </button>
+                            <span>缩小</span>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full mr-3">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <span>旋转</span>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full mr-3">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                            </button>
+                            <span>全屏</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 fade-in">
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">营盘岭战役</h3>
+                    <p class="text-gray-600">第6军的第16师和第17师的6个团向营盘岭发起进攻，经过激烈战斗，最终攻克了营盘岭阵地。</p>
+                    <button class="mt-4 text-green-800 hover:text-green-600 flex items-center">
+                        查看3D还原 <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">豆家山战役</h3>
+                    <p class="text-gray-600">第65军向豆家山发起进攻，经过反复争夺，最终攻克了豆家山阵地。</p>
+                    <button class="mt-4 text-green-800 hover:text-green-600 flex items-center">
+                        查看3D还原 <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-2">黄河铁桥战役</h3>
+                    <p class="text-gray-600">解放军攻占黄河铁桥，截断了国民党军队的退路，为战役胜利奠定了基础。</p>
+                    <button class="mt-4 text-green-800 hover:text-green-600 flex items-center">
+                        查看3D还原 <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 参观信息 -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl md:text-4xl font-bold">参观信息</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="fade-in">
+                    <img src="https://p3-doubao-search-sign.byteimg.com/labis/79bef97f7a9ccf32c3e3ce21c17f454a~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1789905666&x-signature=uO9nKDGe%2FTuaDP%2FGxUXlOfUGz0c%3D" alt="兰州战役纪念馆" class="w-full h-auto rounded-lg shadow-lg">
+                </div>
+                
+                <div class="fade-in">
+                    <h3 class="text-2xl font-semibold mb-4">兰州战役纪念馆</h3>
+                    <p class="mb-6">兰州战役纪念馆位于兰州市七里河区华林坪，是为了纪念兰州战役胜利而建立的专题纪念馆，是全国重点烈士纪念设施保护单位。</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="text-green-800 mr-3 mt-1">
+                                <i class="fas fa-map-marker-alt text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">地址</h4>
+                                <p class="text-gray-600">兰州市七里河区华林坪</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="text-green-800 mr-3 mt-1">
+                                <i class="fas fa-clock text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">开放时间</h4>
+                                <p class="text-gray-600">周二至周日 9:00-17:00（16:30停止入场），周一闭馆（法定节假日除外）</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="text-green-800 mr-3 mt-1">
+                                <i class="fas fa-ticket-alt text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">门票</h4>
+                                <p class="text-gray-600">免费开放，需提前预约</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="text-green-800 mr-3 mt-1">
+                                <i class="fas fa-phone-alt text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">联系电话</h4>
+                                <p class="text-gray-600">0931-1234567</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <a href="#" class="btn-primary px-6 py-3 rounded-lg font-medium inline-block">在线预约</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">兰州战役纪念馆</h3>
+                    <p class="text-gray-400">铭记历史，缅怀先烈，珍爱和平，开创未来</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#overview" class="text-gray-400 hover:text-white transition-colors">战役概述</a></li>
+                        <li><a href="#artifacts" class="text-gray-400 hover:text-white transition-colors">历史文物</a></li>
+                        <li><a href="#map" class="text-gray-400 hover:text-white transition-colors">互动地图</a></li>
+                        <li><a href="#oral-history" class="text-gray-400 hover:text-white transition-colors">老兵口述</a></li>
+                        <li><a href="#3d-model" class="text-gray-400 hover:text-white transition-colors">3D战场</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">相关资源</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">历史文献</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">影像资料</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">学术研究</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">教育资源</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">关注我们</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-weixin text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-weibo text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-youtube text-2xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-tiktok text-2xl"></i>
+                        </a>
+                    </div>
+                    <p class="mt-4 text-gray-400">订阅我们的电子通讯</p>
+                    <div class="mt-2 flex">
+                        <input type="email" placeholder="您的邮箱地址" class="px-4 py-2 rounded-l-lg focus:outline-none text-gray-900 w-full">
+                        <button class="bg-green-800 hover:bg-green-700 px-4 py-2 rounded-r-lg transition-colors">
+                            订阅
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 兰州战役纪念馆. 版权所有.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 滚动动画
+        function handleScrollAnimation() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight * 0.85) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        // 初始化滚动动画
+        window.addEventListener('scroll', handleScrollAnimation);
+        window.addEventListener('load', handleScrollAnimation);
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // 如果是移动端，点击后关闭菜单
+                    const mobileMenu = document.getElementById('mobile-menu');
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+        
+        // 音频播放器功能
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-play')) {
+                    icon.classList.remove('fa-play');
+                    icon.classList.add('fa-pause');
+                } else {
+                    icon.classList.remove('fa-pause');
+                    icon.classList.add('fa-play');
+                }
+            });
+        });
+        
+        // 音频进度条功能
+        document.querySelectorAll('.audio-progress').forEach(progress => {
+            progress.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const width = this.offsetWidth;
+                const percentage = (x / width) * 100;
+                
+                this.querySelector('.audio-progress-bar').style.width = `${percentage}%`;
+            });
+        });
+        
+        // 初始化Three.js场景（简化版）
+        function initThreeJsScene() {
+            // 这里是简化版的Three.js初始化代码
+            // 实际项目中应该加载真实的3D模型
+            console.log('Three.js scene initialized');
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            // 初始化Three.js场景
+            // initThreeJsScene();
+            
+            // 初始化GSAP动画
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // 首页标题动画
+            gsap.from('.hero-section h1', {
+                opacity: 0,
+                y: -50,
+                duration: 1,
+                delay: 0.2
+            });
+            
+            gsap.from('.hero-section p', {
+                opacity: 0,
+                y: 30,
+                duration: 1,
+                delay: 0.5,
+                stagger: 0.2
+            });
+            
+            gsap.from('.hero-section .btn-primary, .hero-section .btn-secondary', {
+                opacity: 0,
+                y: 30,
+                duration: 1,
+                delay: 0.9,
+                stagger: 0.2
+            });
+            
+            // 滚动触发动画
+            gsap.utils.toArray('.section-title').forEach(title => {
+                gsap.from(title, {
+                    scrollTrigger: {
+                        trigger: title,
+                        start: 'top 80%'
+                    },
+                    opacity: 0,
+                    x: -50,
+                    duration: 0.8
+                });
+            });
+        });
+    </script>
+</body>
+</html>
